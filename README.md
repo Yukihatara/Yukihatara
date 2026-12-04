@@ -6,17 +6,12 @@
     2. Положи в корень этот README.md и папку assets/
     3. Открой github.com/Yukihatara — текст отобразится над репозиториями
 
-  Что чем генерируется:
-      python make_coins_svg.py   -> assets/coins.svg   (баннер, прозрачный фон)
-      python make_coin_icon.py   -> assets/coin.gif    (монетка, перекрашена в золото)
+  Монетка генерируется скриптом:
+      python make_coin_icon.py   -> assets/coin.gif
 -->
 
 <div align="center">
 
-<!-- SVG: фон прозрачный, поэтому одинаково смотрится в тёмной и светлой теме -->
-<img alt="Yukihatara — гора золотых монет" src="assets/coins.svg" width="800">
-
-<!-- та же монетка, что и на аватарке, только маленькая -->
 <img alt="Золотая монета" src="assets/coin.gif" width="48">
 
 ### Backend · Automation · Open Source
@@ -45,5 +40,5 @@
 ---
 
 <div align="center">
-  <sub>Баннер и монетка — собственные скрипты на Pillow · <code>assets/</code></sub>
+  <sub>Монетка — собственный скрипт на Pillow · <code>assets/</code></sub>
 </div>
