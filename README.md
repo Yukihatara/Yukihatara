@@ -7,19 +7,18 @@
     3. Открой github.com/Yukihatara — текст отобразится над репозиториями
 
   Всё, что помечено TODO / YOUR_..., замени на своё.
-  Баннеры перегенерируются скриптом make_coins.py:
+  Баннеры перегенерируются скриптами:
+      python make_coins_svg.py        -> assets/coins.svg      (прозрачный, обе темы)
       python make_coins.py            -> assets/coins-dark.gif
       python make_coins.py light      -> assets/coins-light.gif
 -->
 
 <div align="center">
 
-<!-- Две версии баннера: GitHub подставляет ту, что совпадает со схемой ОС/браузера -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/coins-dark.gif">
-  <source media="(prefers-color-scheme: light)" srcset="assets/coins-light.gif">
-  <img alt="Yukihatara — гора золотых монет" src="assets/coins-light.gif" width="800">
-</picture>
+<!-- SVG: фон прозрачный, поэтому одинаково смотрится в тёмной и светлой теме.
+     GIF-варианты (assets/coins-dark.gif / coins-light.gif) лежат рядом на случай,
+     если понадобится вернуться к растру. -->
+<img alt="Yukihatara — гора золотых монет" src="assets/coins.svg" width="800">
 
 ### Backend · Automation · Open Source
 
