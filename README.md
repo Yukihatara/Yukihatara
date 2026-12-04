@@ -3,17 +3,23 @@
 
   Чтобы он появился на странице профиля:
     1. Создай ПУБЛИЧНЫЙ репозиторий с именем = твой ник:  Yukihatara
-    2. Положи в корень этот README.md и папку assets/ (с banner.gif)
+    2. Положи в корень этот README.md и папку assets/
     3. Открой github.com/Yukihatara — текст отобразится над репозиториями
 
   Всё, что помечено TODO / YOUR_..., замени на своё.
-  Баннер перегенерируется скриптом:  python make_banner.py
+  Баннеры перегенерируются скриптом make_coins.py:
+      python make_coins.py            -> assets/coins-dark.gif
+      python make_coins.py light      -> assets/coins-light.gif
 -->
 
 <div align="center">
 
-<!-- баннер с монетами; вернуть текстовый: assets/banner.gif -->
-![Yukihatara](assets/coins.gif)
+<!-- Две версии баннера: GitHub подставляет ту, что совпадает со схемой ОС/браузера -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/coins-dark.gif">
+  <source media="(prefers-color-scheme: light)" srcset="assets/coins-light.gif">
+  <img alt="Yukihatara — гора золотых монет" src="assets/coins-light.gif" width="800">
+</picture>
 
 ### Backend · Automation · Open Source
 

@@ -1,10 +1,14 @@
-"""Баннер «гора золотых монет» для профильного README.
+"""Баннер «гора золотых монет» для профильного README — в двух темах.
 
 Запуск:
-    python make_coins.py
+    python make_coins.py          # тёмная тема -> assets/coins-dark.gif
+    python make_coins.py light    # светлая тема -> assets/coins-light.gif
 
 Идея: статичная иллюстрация кургана из монет (как в мультике про Скруджа)
 + мерцающие блики. Анимация минимальная: только искры, фон стоит на месте.
+
+Две версии нужны, чтобы в README подставлять нужную через <picture>
+и media="(prefers-color-scheme: ...)".
 """
 
 from __future__ import annotations
@@ -12,13 +16,18 @@ from __future__ import annotations
 import math
 import os
 import random
+import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+THEME = (sys.argv[1] if len(sys.argv) > 1 else "dark").lower()
+if THEME not in ("dark", "light"):
+    raise SystemExit("usage: python make_coins.py [dark|light]")
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "assets")
-OUT_GIF = os.path.join(OUT_DIR, "coins.gif")
-OUT_PREVIEW = os.path.join(OUT_DIR, "coins_preview.png")
+OUT_GIF = os.path.join(OUT_DIR, f"coins-{THEME}.gif")
+OUT_PREVIEW = os.path.join(OUT_DIR, f"coins-{THEME}-preview.png")
 
 S = 2  # суперсэмплинг: рисуем в 2x и уменьшаем — сглаживает края
 W, H = 800, 220
@@ -28,9 +37,30 @@ CW, CH = W * S, H * S
 GROUND = 236
 SEED = 20261204
 
-BG_TOP = (8, 12, 20)
-BG_MID = (11, 17, 27)
-BG_BOT = (16, 23, 33)
+if THEME == "dark":
+    BG_TOP = (8, 12, 20)
+    BG_MID = (11, 17, 27)
+    BG_BOT = (16, 23, 33)
+    GLOW_RGB = (255, 166, 44)
+    GLOW = ((30, 1.0, 1.0), (26, 0.66, 0.8), (20, 0.4, 0.6))
+    VIGNETTE_STRENGTH = 0.5
+    FADE_TO = (5, 9, 15)
+    FADE_STRENGTH = 178
+    FADE_START, FADE_LEN = 166, 58
+    RIM_ALPHA = 0.7
+    HALO = None
+else:
+    BG_TOP = (255, 255, 255)
+    BG_MID = (251, 252, 254)
+    BG_BOT = (243, 246, 250)
+    GLOW_RGB = (255, 176, 64)
+    GLOW = ((14, 1.0, 1.0), (10, 0.66, 0.8), (7, 0.4, 0.6))
+    VIGNETTE_STRENGTH = 0.0
+    FADE_TO = (255, 255, 255)
+    FADE_STRENGTH = 150
+    FADE_START, FADE_LEN = 196, 28
+    RIM_ALPHA = 0.0
+    HALO = (176, 108, 12, 120)  # тёмное золото под искрой: белая звезда на белом не видна
 
 # палитра золота: тёмное → светлое (тёплое, без «оливковости»)
 GOLD = [
@@ -86,33 +116,32 @@ def gold_glow() -> Image.Image:
     """Тёплое свечение над курганом — золото подсвечивает воздух вокруг."""
     layer = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
-    for alpha, sx, sy, cy in ((30, 1.0, 1.0, 158), (26, 0.66, 0.8, 168), (20, 0.4, 0.6, 176)):
+    for alpha, sx, sy in GLOW:
         rx, ry = 400 * sx * S, 165 * sy * S
-        cx = 400 * S
-        yy = cy * S
-        draw.ellipse([cx - rx, yy - ry, cx + rx, yy + ry], fill=(255, 166, 44, alpha))
+        cx, yy = 400 * S, 165 * S
+        draw.ellipse([cx - rx, yy - ry, cx + rx, yy + ry], fill=GLOW_RGB + (alpha,))
     return layer.filter(ImageFilter.GaussianBlur(52 * S / 2))
 
 
 def vignette() -> Image.Image:
-    """Лёгкое затемнение по краям, чтобы золото читалось ярче."""
     small = Image.new("L", (80, 22), 0)
     draw = ImageDraw.Draw(small)
     draw.ellipse([-14, -12, 94, 34], fill=255)
     small = small.filter(ImageFilter.GaussianBlur(9)).resize((CW, CH), Image.BICUBIC)
     dark = Image.new("RGBA", (CW, CH), (4, 7, 12, 255))
-    dark.putalpha(small.point(lambda v: int((255 - v) * 0.5)))
+    dark.putalpha(small.point(lambda v: int((255 - v) * VIGNETTE_STRENGTH)))
     return dark
 
 
-def bottom_fade() -> Image.Image:
-    """Мягкое затемнение к низу: курган уходит в темноту, а не обрывается."""
+def bottom_fade() -> Image.Image | None:
+    if FADE_TO is None:
+        return None
     fade = Image.new("L", (1, CH), 0)
     for y in range(CH):
-        t = (y - 166 * S) / (58 * S)
+        t = (y - FADE_START * S) / (FADE_LEN * S)
         t = max(0.0, min(1.0, t))
-        fade.putpixel((0, y), int((t ** 1.6) * 178))
-    layer = Image.new("RGBA", (CW, CH), (5, 9, 15, 255))
+        fade.putpixel((0, y), int((t ** 1.6) * FADE_STRENGTH))
+    layer = Image.new("RGBA", (CW, CH), FADE_TO + (255,))
     layer.putalpha(fade.resize((CW, CH)))
     return layer
 
@@ -173,9 +202,11 @@ def build_mounds() -> tuple[Image.Image, Image.Image]:
     return coins, mask
 
 
-def rim_light(mask: Image.Image) -> Image.Image:
+def rim_light(mask: Image.Image) -> Image.Image | None:
+    if RIM_ALPHA <= 0:
+        return None
     edge = mask.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(1.1 * S))
-    edge = edge.point(lambda v: min(255, int(v * 0.7)))
+    edge = edge.point(lambda v: min(255, int(v * RIM_ALPHA)))
     glow = Image.new("RGBA", (CW, CH), (255, 230, 160, 0))
     glow.putalpha(edge)
     return glow
@@ -196,6 +227,9 @@ def sparkle_layer(sparkles, t: float) -> Image.Image:
             (cx, cy - L), (cx + w, cy - w), (cx + L, cy), (cx + w, cy + w),
             (cx, cy + L), (cx - w, cy + w), (cx - L, cy), (cx - w, cy - w),
         ]
+        if HALO is not None:
+            halo = [(cx + (px - cx) * 1.4, cy + (py - cy) * 1.4) for px, py in pts]
+            draw.polygon(halo, fill=HALO[:3] + (int(HALO[3] * a),))
         draw.polygon(pts, fill=SPARK + (alpha,))
         flare = L * 1.9
         lw = max(1, int(0.65 * S))
@@ -211,9 +245,17 @@ base.alpha_composite(gold_glow())
 
 coins, mask = build_mounds()
 base.alpha_composite(coins)
-base.alpha_composite(rim_light(mask))
-base.alpha_composite(bottom_fade())
-base.alpha_composite(vignette())
+
+rim = rim_light(mask)
+if rim is not None:
+    base.alpha_composite(rim)
+
+fade = bottom_fade()
+if fade is not None:
+    base.alpha_composite(fade)
+
+if VIGNETTE_STRENGTH > 0:
+    base.alpha_composite(vignette())
 
 sparkles = []
 for _ in range(44):
@@ -254,6 +296,6 @@ best = max(
 frames[best].save(OUT_PREVIEW)
 
 size_kb = os.path.getsize(OUT_GIF) / 1024
-print(f"frames: {N_FRAMES} | sparkles: {len(sparkles)}")
+print(f"theme: {THEME} | frames: {N_FRAMES} | sparkles: {len(sparkles)}")
 print(f"out: {OUT_GIF}")
 print(f"size: {size_kb:.1f} KB")
