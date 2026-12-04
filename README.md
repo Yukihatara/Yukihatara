@@ -12,7 +12,8 @@
 
 <div align="center">
 
-![Yukihatara](assets/banner.gif)
+<!-- баннер с монетами; вернуть текстовый: assets/banner.gif -->
+![Yukihatara](assets/coins.gif)
 
 ### Backend · Automation · Open Source
 
